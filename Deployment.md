@@ -15,20 +15,21 @@ Docker images are automatically published to GitHub Container Registry:
 ## Environment Variables
 
 - `NODE_ENV` - Set to `production` for production deployments (default in Docker)
-- `DATABASE_PATH` - Path to SQLite database file (default: `./database.sqlite`)
+- `DATABASE_PATH` - **Required.** Path to the SQLite database file. The server exits on startup if it is not set
 - `PORT` - Server port (default: `3000`)
 
 ## Docker Run
 
 ### Basic Deployment
 
-Pull and run the latest image:
+Pull and run the latest image. The database is stored inside the container and is lost when the container is removed:
 
 ```bash
 docker pull ghcr.io/adambcomer/lin-tree-solver:latest
 docker run -d \
   --name lin-tree-solver \
   -p 3000:3000 \
+  -e DATABASE_PATH=/app/database.sqlite \
   ghcr.io/adambcomer/lin-tree-solver:latest
 ```
 
@@ -76,7 +77,7 @@ services:
     ports:
       - '443:443'
     volumes:
-      - './nginx.conf/:/etc/nginx/nginx.conf:ro'
+      - './nginx.conf:/etc/nginx/nginx.conf:ro'
       - './website.crt:/etc/nginx/website.crt:ro'
       - './website.key:/etc/nginx/website.key:ro'
   lin-tree-solver:
@@ -97,7 +98,7 @@ events {}
 
 http {
 	upstream node {
-		server server:3000;
+		server lin-tree-solver:3000;
 		keepalive 2;
 	}
 
@@ -234,7 +235,7 @@ spec:
 ### Database Backup
 
 ```bash
-sqlite3 /path/to/persistent/storage/database.sqlite ".backup 'database_backeup.sqlite'"
+sqlite3 /path/to/persistent/storage/database.sqlite ".backup 'database_backup.sqlite'"
 ```
 
 ### Database Migrations

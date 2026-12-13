@@ -13,4 +13,4 @@ This tool automatically builds linguistics syntax trees with support for customi
 
 - [Project README](https://github.com/adambcomer/lin-tree-solver#readme) - User-facing documentation and tutorials
 - [GitHub Issues](https://github.com/adambcomer/lin-tree-solver/issues) - Report bugs or request features
-- [License](https://github.com/adambcomer/lin-tree-solver/blob/master/LICENSE.txt) - Apache 2.0
+- [License](https://github.com/adambcomer/lin-tree-solver/blob/main/LICENSE.txt) - Apache 2.0

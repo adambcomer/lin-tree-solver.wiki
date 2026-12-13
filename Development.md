@@ -2,8 +2,8 @@
 
 ## Prerequisites
 
-- Node.js 24 or higher
-- pnpm 9.3.0 or higher (managed via corepack)
+- Node.js 26
+- pnpm 12 (pinned in `package.json` via `packageManager` and managed through corepack)
 
 ## Initial Setup
 
@@ -24,19 +24,18 @@ pnpm install
 ```
 
 4. Initialize the database:
-The SQLite database will be created automatically when you first run the application. The schema is defined in `schema.sql`.
+The SQLite database is created automatically at `./database.sqlite` when you first run `pnpm dev` or `pnpm preview`. The schema is defined in `repo/db.sql`.
 
 ## Available Scripts
 
-- `pnpm dev` - Start the development server with hot module replacement
-- `pnpm build` - Build the application for production
+- `pnpm dev` - Start the development server on port 3000 with hot module replacement
+- `pnpm build` - Generate route types, typecheck and build the application for production
 - `pnpm preview` - Build and run the production server locally
-- `pnpm lint:check` - Check code style with ESLint
-- `pnpm lint` - Fix code style issues automatically
-- `pnpm format:check` - Check code formatting with Prettier
+- `pnpm lint:check` - Check code with oxlint
+- `pnpm lint` - Fix lint issues automatically
+- `pnpm format:check` - Check code formatting with oxfmt
 - `pnpm format` - Format code automatically
 - `pnpm proto` - Regenerate Protocol Buffer definitions
-- `pnpm analyze` - Analyze bundle size
 
 ## Development Workflow
 
@@ -58,10 +57,12 @@ pnpm format
 pnpm build
 ```
 
+There is no test suite. CI runs `pnpm lint:check`, `pnpm format:check` and `pnpm build` on every push, and `pnpm build` typechecks the project.
+
 ## Technology Stack
 
-- **Frontend**: React 19 + Vite 7 + TailwindCSS 4
-- **Backend**: Express 5 + Node.js 24
+- **Frontend**: React 19 + React Router 8 (framework mode, server-side rendering) + Vite 8 + Tailwind CSS 4
+- **Backend**: Express 5 + Node.js 26
 - **Database**: SQLite (better-sqlite3)
 - **UI Components**: HeroUI
 - **Parser**: Nearley
@@ -69,25 +70,28 @@ pnpm build
 
 ## Project Structure
 
-- `pages/` - React pages and components (Vike framework)
-- `server/` - Express server implementation
-- `repo/` - Core parsing logic and syntax rules
+- `pages/` - React Router routes and components (`pages/routes.ts` defines the routes)
+- `pages/builder/` - Tree builder, including the grammar builder and the Nearley parser Web Worker
+- `server/` - Express app and the `/api` handlers
+- `repo/` - SQLite database access, Protocol Buffer definitions and the preset rule sets
 - `public/` - Static assets
 - `dist/` - Build output directory
 
 ## Database Schema
 
-The application uses SQLite with the following schema:
+The application uses SQLite with the following schema (`repo/db.sql`):
 
 ```sql
-CREATE TABLE workspaces (
+CREATE TABLE IF NOT EXISTS workspaces (
   id TEXT PRIMARY KEY,
-  sentence TEXT NOT NULL,
-  ruleset TEXT NOT NULL,
+  sentence BLOB NOT NULL,
+  ruleset BLOB NOT NULL,
   created_at DATETIME NOT NULL,
   updated_at DATETIME NOT NULL
 );
 ```
+
+`sentence` and `ruleset` are stored as Protocol Buffer encoded blobs.
 
 ## Protocol Buffers
 
@@ -101,10 +105,10 @@ This generates `repo/proto/bundle.js` and `repo/proto/bundle.d.ts`.
 
 ## Code Quality
 
-The project uses ESLint and Prettier for code quality:
+The project uses oxlint and oxfmt for code quality:
 
-- ESLint configuration: `eslint.config.mjs`
-- Prettier configuration: `.prettierrc.json`
+- oxlint configuration: `.oxlintrc.json`
+- oxfmt configuration: `.oxfmtrc.json`
 
 Run checks before committing:
 ```bash
